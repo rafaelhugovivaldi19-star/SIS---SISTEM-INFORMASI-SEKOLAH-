@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Student;
+use Illuminate\Http\Request;
+
+class StudentController extends Controller
+{
+    public function index()
+    {
+        $students = Student::all();
+        return view('dashboard.students.index', compact('students'));
+    }
+
+    public function create()
+    {
+        return view('dashboard.students.create');
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'nisn' => 'required|unique:students,nisn',
+            'name' => 'required',
+            'class_name' => 'required',
+            'phone' => 'required',
+            'address' => 'required',
+        ]);
+
+        Student::create($request->all());
+        return redirect()->route('students.index')->with('success', 'Data Siswa Berhasil Ditambahkan!');
+    }
+
+    public function edit(Student $student)
+    {
+        return view('dashboard.students.edit', compact('student'));
+    }
+
+    public function update(Request $request, Student $student)
+    {
+        $request->validate([
+            'nisn' => 'required|unique:students,nisn,' . $student->id,
+            'name' => 'required',
+            'class_name' => 'required',
+            'phone' => 'required',
+            'address' => 'required',
+        ]);
+
+        $student->update($request->all());
+        return redirect()->route('students.index')->with('success', 'Data Siswa Berhasil Diubah!');
+    }
+
+    public function destroy(Student $student)
+    {
+        $student->delete();
+        return redirect()->route('students.index')->with('success', 'Data Siswa Berhasil Dihapus!');
+    }
+}
